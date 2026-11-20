@@ -8,5 +8,7 @@ export const hostedReviewApi = {
   getCreationEligibility: (args: unknown) =>
     ipcRenderer.invoke('hostedReview:getCreationEligibility', args),
   create: (args: unknown) => ipcRenderer.invoke('hostedReview:create', args),
-  createStacked: (args: unknown) => ipcRenderer.invoke('hostedReview:createStacked', args)
+  createStacked: (args: unknown) => ipcRenderer.invoke('hostedReview:createStacked', args),
+  checks: (args: unknown) => ipcRenderer.invoke('hostedReview:checks', args),
+  checkDetails: (args: unknown) => ipcRenderer.invoke('hostedReview:checkDetails', args)
 } satisfies PreloadApi['hostedReview']

@@ -27,6 +27,9 @@ export type PRCheckDetail = {
   gitlabJobId?: number
   gitlabJobProjectRef?: GitLabProjectRef
   gitlabAllowedFailure?: boolean
+  // Gitea Actions ids parsed from the commit status link; both are needed for job details.
+  giteaRunId?: number
+  giteaJobId?: number
 }
 
 export type PRCheckAnnotation = {

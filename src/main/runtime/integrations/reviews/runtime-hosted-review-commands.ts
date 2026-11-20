@@ -43,10 +43,11 @@ import {
 import type { HostedReviewExecutionOptions } from '../../../source-control/hosted-review-git-options'
 import { createStackedHostedReview } from '../../../source-control/stacked-hosted-review-creation'
 import { guardWslUncPathAccess } from '../../../wsl/filesystem/wsl-unc-access-gate'
+import * as reviewChecks from './runtime-hosted-review-check-commands'
 
-type HostedReviewTargetArgs = { repoSelector: string; worktreeSelector?: string }
+export type HostedReviewTargetArgs = { repoSelector: string; worktreeSelector?: string }
 
-type RuntimeHostedReviewCommandsDeps = {
+export type RuntimeHostedReviewCommandsDeps = {
   resolveRepo: (selector: string) => Promise<Repo>
   resolveTarget: (args: HostedReviewTargetArgs) => Promise<{ repo: Repo; repoPath: string }>
   getExecutionOptions: (
@@ -59,6 +60,10 @@ type RuntimeHostedReviewCommandsDeps = {
 
 export class RuntimeHostedReviewCommands {
   constructor(private readonly deps: RuntimeHostedReviewCommandsDeps) {}
+
+  getHostedReviewChecks = (args: reviewChecks.ChecksArgs) => reviewChecks.checks(this.deps, args)
+  getHostedReviewCheckDetails = (args: reviewChecks.CheckDetailsArgs) =>
+    reviewChecks.checkDetails(this.deps, args)
 
   async getRepoSlug(repoSelector: string): Promise<GitHubOwnerRepo | null> {
     const repo = await this.deps.resolveRepo(repoSelector)

@@ -59,3 +59,40 @@ export const HostedReviewCreate = lazyZodSchema(() =>
     useTemplate: z.boolean().optional()
   })
 )
+
+export const HostedReviewChecks = lazyZodSchema(() =>
+  z.object({
+    repo: requiredString('Missing repo selector'),
+    // Kept open like HostedReviewCreate; the handler refuses providers without checks.
+    provider: z.string(),
+    number: z.number().int().positive(),
+    headSha: requiredString('Missing head commit'),
+    reviewUrl: requiredString('Missing review URL')
+  })
+)
+
+export const HostedReviewCheckDetails = lazyZodSchema(() =>
+  z.object({
+    repo: requiredString('Missing repo selector'),
+    provider: z.string(),
+    check: z.object({
+      name: z.string(),
+      status: z.enum(['queued', 'in_progress', 'completed']),
+      conclusion: z
+        .enum([
+          'success',
+          'failure',
+          'cancelled',
+          'timed_out',
+          'neutral',
+          'skipped',
+          'pending',
+          'action_required'
+        ])
+        .nullable(),
+      url: z.string().nullable(),
+      giteaRunId: z.number().int().positive().optional(),
+      giteaJobId: z.number().int().positive().optional()
+    })
+  })
+)

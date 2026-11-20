@@ -1,7 +1,10 @@
 import { defineMethod } from '../../../core'
 import { supportsHostedReviewCreation } from '../../../../../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import { UNSUPPORTED_HOSTED_REVIEW_PROVIDER } from '../../../../../source-control/hosted-review-creation'
+import { supportsHostedReviewChecks } from '../../../../../../shared/source-control/hosted-review/hosted-review-checks'
 import {
+  HostedReviewCheckDetails,
+  HostedReviewChecks,
   HostedReviewCreate,
   HostedReviewCreationEligibility,
   HostedReviewForBranch
@@ -100,6 +103,38 @@ export const HOSTED_REVIEW_METHODS = [
         body: params.body,
         draft: params.draft,
         useTemplate: params.useTemplate
+      })
+    }
+  }),
+  defineMethod({
+    name: 'hostedReview.checks',
+    permission: 'workspace',
+    params: HostedReviewChecks,
+    handler: async (params, { runtime }) => {
+      if (!supportsHostedReviewChecks(params.provider)) {
+        return { ok: false, error: 'Orca does not load checks for this code host yet.' }
+      }
+      return runtime.getHostedReviewChecks({
+        repoSelector: params.repo,
+        provider: params.provider,
+        number: params.number,
+        headSha: params.headSha,
+        reviewUrl: params.reviewUrl
+      })
+    }
+  }),
+  defineMethod({
+    name: 'hostedReview.checkDetails',
+    permission: 'workspace',
+    params: HostedReviewCheckDetails,
+    handler: async (params, { runtime }) => {
+      if (!supportsHostedReviewChecks(params.provider)) {
+        return null
+      }
+      return runtime.getHostedReviewCheckDetails({
+        repoSelector: params.repo,
+        provider: params.provider,
+        check: params.check
       })
     }
   })

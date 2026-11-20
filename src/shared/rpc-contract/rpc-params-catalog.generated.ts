@@ -943,6 +943,8 @@ import {
   WorkItemsList as WorkItemsListOfGitlabParams
 } from './source-control/gitlab-params'
 import {
+  HostedReviewCheckDetails,
+  HostedReviewChecks,
   HostedReviewCreate,
   HostedReviewCreationEligibility,
   HostedReviewForBranch
@@ -1891,6 +1893,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'host.pwsh.isAvailable': null,
   'host.wsl.isAvailable': null,
   'host.wsl.listDistros': null,
+  'hostedReview.checkDetails': HostedReviewCheckDetails,
+  'hostedReview.checks': HostedReviewChecks,
   'hostedReview.create': HostedReviewCreate,
   'hostedReview.createStacked': HostedReviewCreate,
   'hostedReview.forBranch': HostedReviewForBranch,

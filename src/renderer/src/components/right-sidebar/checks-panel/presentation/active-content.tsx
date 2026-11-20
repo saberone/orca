@@ -19,6 +19,11 @@ import {
 import { PRTriageStrip } from './triage-strip'
 import { ConflictingFilesSection, MergeConflictNotice } from './conflict-summary'
 import { ChecksList } from './checks-list'
+import { HostedReviewChecksSection } from './hosted-review-checks-section'
+import {
+  supportsChecksPanelMergeAndComments,
+  supportsHostedReviewChecks
+} from '../../../../../../shared/source-control/hosted-review/hosted-review-checks'
 import { PRCommentsList } from '../comments/comments-list'
 import { openAnnotationLocation } from '@/components/editor/check-details/actions/check-annotation-open'
 import { useTranslate } from '@/i18n/use-translate'
@@ -111,6 +116,7 @@ export function ChecksPanelActiveContent({
     return null
   }
   const reviewShortLabel = activeReview.provider === 'gitlab' ? 'MR' : 'PR'
+  const showsMergeAndComments = supportsChecksPanelMergeAndComments(activeReview.provider)
   // A failed GitLab parent leads even when its partial job list passes; failed jobs keep their Fix.
   const shouldShowReviewTriageStrip =
     activeConflictReview !== null ||
@@ -201,7 +207,7 @@ export function ChecksPanelActiveContent({
             updatedAt={activeReview.updatedAt}
           />
         )}
-        {activeReview && activeWorktree && repo && (
+        {activeReview && activeWorktree && repo && showsMergeAndComments && (
           <HostedReviewActions
             review={activeReview}
             githubPR={pr}
@@ -238,90 +244,101 @@ export function ChecksPanelActiveContent({
           />
         </>
       )}
-      {/* Conflicts can prevent checks running; do not claim no checks are configured before resolving them. */}
-      {(!activeConflictReview ||
-        checks.length > 0 ||
-        gitLabPipelineCheck ||
-        coldChecks ||
-        (checksError && !manualRefreshError)) && (
-        <ChecksList
-          checks={checks}
-          pipelineCheck={gitLabPipelineCheck}
-          checksError={manualRefreshError ? null : checksError}
-          checksLoading={checksLoading}
-          loadingSkeleton={coldChecks}
-          checksRead={checksLoaded}
-          checkDetailsContextKey={stateRequestKey}
-          onLoadCheckDetails={handleLoadCheckDetails}
-          githubRepository={pr?.prRepo ?? null}
-          getGitLabProjectRef={getGitLabProjectRef}
+      {supportsHostedReviewChecks(activeReview.provider) ? (
+        <HostedReviewChecksSection
+          repo={repo}
+          review={activeReview}
+          hostedReviewCacheKey={model.hostedReviewCacheKey}
+          isPanelVisible={model.isPanelVisible}
+        />
+      ) : (
+        /* Conflicts can prevent checks running; do not claim no checks are configured before resolving them. */
+        (!activeConflictReview ||
+          checks.length > 0 ||
+          gitLabPipelineCheck ||
+          coldChecks ||
+          (checksError && !manualRefreshError)) && (
+          <ChecksList
+            checks={checks}
+            pipelineCheck={gitLabPipelineCheck}
+            checksError={manualRefreshError ? null : checksError}
+            checksLoading={checksLoading}
+            loadingSkeleton={coldChecks}
+            checksRead={checksLoaded}
+            checkDetailsContextKey={stateRequestKey}
+            onLoadCheckDetails={handleLoadCheckDetails}
+            githubRepository={pr?.prRepo ?? null}
+            getGitLabProjectRef={getGitLabProjectRef}
+          />
+        )
+      )}
+      {showsMergeAndComments && (
+        <PRCommentsList
+          imageUploadAddress={
+            pr && model.repo
+              ? () => ({
+                  runtime: forgeCredentialTarget({
+                    repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(
+                      model.repo!,
+                      activeWorktree
+                    )
+                  }),
+                  target: {
+                    kind: 'repo',
+                    repo: model.repo!.id,
+                    source: 'origin',
+                    ownerRepo: pr.prRepo ?? undefined
+                  }
+                })
+              : undefined
+          }
+          editImageUploadAddress={
+            pr?.prRepo && model.repo
+              ? () => ({
+                  runtime: forgeCredentialTarget({
+                    repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(
+                      model.repo!,
+                      activeWorktree
+                    )
+                  }),
+                  target: { kind: 'slug', ...pr.prRepo!, wakeWslDistro: true }
+                })
+              : undefined
+          }
+          comments={comments}
+          commentsError={manualRefreshError ? null : commentsError}
+          commentsLoading={commentsLoading}
+          loadingSkeleton={coldComments}
+          commentsRead={commentsLoaded}
+          reviewKind={reviewShortLabel}
+          commentsDisabled={!canTargetPRComments}
+          commentsDisabledReason={commentsDisabledReason}
+          selectionContextKey={stateRequestKey}
+          selectionClearRequest={commentsSelectionClearRequest}
+          resolveCommentsWithAIDisabled={Boolean(resolveCommentsWithAIDisabledReason)}
+          resolveCommentsWithAIDisabledReason={resolveCommentsWithAIDisabledReason}
+          onAddComment={pr ? handleAddPRComment : undefined}
+          onResolveSelectedCommentsWithAI={
+            sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
+          }
+          onReply={pr ? handleReplyToComment : undefined}
+          onResolve={pr || activeGitLabReview ? handleResolve : undefined}
+          onEditComment={pr ? handleEditComment : undefined}
+          onDeleteComment={pr ? handleDeleteComment : undefined}
+          onSetReaction={canTargetPRComments ? handleSetReaction : undefined}
+          onOpenLocation={
+            activeWorktree
+              ? (path, line) =>
+                  openAnnotationLocation({
+                    worktreeId: activeWorktree.id,
+                    executionHostId: activeWorktree.hostId,
+                    path,
+                    line
+                  })
+              : undefined
+          }
         />
       )}
-      <PRCommentsList
-        imageUploadAddress={
-          pr && model.repo
-            ? () => ({
-                runtime: forgeCredentialTarget({
-                  repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(
-                    model.repo!,
-                    activeWorktree
-                  )
-                }),
-                target: {
-                  kind: 'repo',
-                  repo: model.repo!.id,
-                  source: 'origin',
-                  ownerRepo: pr.prRepo ?? undefined
-                }
-              })
-            : undefined
-        }
-        editImageUploadAddress={
-          pr?.prRepo && model.repo
-            ? () => ({
-                runtime: forgeCredentialTarget({
-                  repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(
-                    model.repo!,
-                    activeWorktree
-                  )
-                }),
-                target: { kind: 'slug', ...pr.prRepo!, wakeWslDistro: true }
-              })
-            : undefined
-        }
-        comments={comments}
-        commentsError={manualRefreshError ? null : commentsError}
-        commentsLoading={commentsLoading}
-        loadingSkeleton={coldComments}
-        commentsRead={commentsLoaded}
-        reviewKind={reviewShortLabel}
-        commentsDisabled={!canTargetPRComments}
-        commentsDisabledReason={commentsDisabledReason}
-        selectionContextKey={stateRequestKey}
-        selectionClearRequest={commentsSelectionClearRequest}
-        resolveCommentsWithAIDisabled={Boolean(resolveCommentsWithAIDisabledReason)}
-        resolveCommentsWithAIDisabledReason={resolveCommentsWithAIDisabledReason}
-        onAddComment={pr ? handleAddPRComment : undefined}
-        onResolveSelectedCommentsWithAI={
-          sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
-        }
-        onReply={pr ? handleReplyToComment : undefined}
-        onResolve={pr || activeGitLabReview ? handleResolve : undefined}
-        onEditComment={pr ? handleEditComment : undefined}
-        onDeleteComment={pr ? handleDeleteComment : undefined}
-        onSetReaction={canTargetPRComments ? handleSetReaction : undefined}
-        onOpenLocation={
-          activeWorktree
-            ? (path, line) =>
-                openAnnotationLocation({
-                  worktreeId: activeWorktree.id,
-                  executionHostId: activeWorktree.hostId,
-                  path,
-                  line
-                })
-            : undefined
-        }
-      />
       <SourceControlAgentActionDialog
         open={sourceControlAiActionsVisible && agentComposerState !== null}
         onOpenChange={(open) => {

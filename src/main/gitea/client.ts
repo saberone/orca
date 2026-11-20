@@ -43,11 +43,15 @@ type RequestOptions = {
   allowNotFound?: boolean
 }
 
-function configuredApiBaseUrl(repo: GiteaRepoRef): string {
+export function configuredApiBaseUrl(repo: GiteaRepoRef): string {
   return getGiteaAuthConfig().apiBaseUrl ?? repo.apiBaseUrl
 }
 
-function apiUrl(baseUrl: string, path: string, searchParams?: RequestOptions['searchParams']): URL {
+export function giteaApiUrl(
+  baseUrl: string,
+  path: string,
+  searchParams?: RequestOptions['searchParams']
+): URL {
   const url = new URL(`${baseUrl.replace(/\/+$/, '')}${path}`)
   if (searchParams) {
     for (const [key, value] of Object.entries(searchParams)) {
@@ -66,7 +70,7 @@ async function requestJsonAtBase<T>(
 ): Promise<T | null> {
   const config = getGiteaAuthConfig()
   try {
-    const response = await fetch(apiUrl(baseUrl, path, options.searchParams), {
+    const response = await fetch(giteaApiUrl(baseUrl, path, options.searchParams), {
       headers: {
         Accept: 'application/json',
         ...giteaAuthHeadersForBaseUrl(baseUrl, config)

@@ -11,6 +11,11 @@ export const HOSTED_REVIEW_IPC_CHANNELS = [
   'hostedReview:createStacked'
 ] as const
 
+export const HOSTED_REVIEW_CHECK_IPC_CHANNELS = [
+  'hostedReview:checks',
+  'hostedReview:checkDetails'
+] as const
+
 export const WORKSPACE_SPACE_IPC_CHANNELS = [
   'workspaceSpace:analyze',
   'workspaceSpace:getCachedAnalysis',
@@ -60,6 +65,11 @@ export function registerLazySecondaryIpcHandlers(
   registerLazyIpcHandleGroup(HOSTED_REVIEW_IPC_CHANNELS, async (ipc) => {
     const { registerHostedReviewHandlers } = await import('../source-control/hosted-review')
     registerHostedReviewHandlers(store, stats, ipc)
+  })
+  registerLazyIpcHandleGroup(HOSTED_REVIEW_CHECK_IPC_CHANNELS, async (ipc) => {
+    const { registerHostedReviewCheckHandlers } =
+      await import('../source-control/hosted-review-checks')
+    registerHostedReviewCheckHandlers(store, ipc)
   })
   registerLazyIpcHandleGroup(WORKSPACE_SPACE_IPC_CHANNELS, async (ipc) => {
     const { registerWorkspaceSpaceHandlers } = await import('../workspace-space/workspace-space')

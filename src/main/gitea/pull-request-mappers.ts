@@ -40,7 +40,7 @@ export type RawGiteaCommitStatus = {
   state?: string | null
 }
 
-function classifyGiteaStatus(status: string | null | undefined): CheckStatus {
+export function classifyGiteaStatus(status: string | null | undefined): CheckStatus {
   switch (status?.trim().toLowerCase()) {
     case 'success':
       return 'success'

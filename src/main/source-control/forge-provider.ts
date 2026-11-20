@@ -5,6 +5,8 @@ import type {
   HostedReviewInfo,
   HostedReviewProvider
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
+import type * as Checks from '../../shared/source-control/hosted-review/hosted-review-checks'
+import { lazyGiteaForgeReviewHooks } from '../gitea/lazy-forge-review-hooks'
 import { createGitHubPullRequest } from '../github/client/create/create-github-pull-request'
 import { getGitHubPRLookupRateLimitBlock } from '../github/client/lookup/pr-lookup-rate-limit'
 import { getPRForBranchOutcome } from '../github/client/lookup/pr-for-branch-outcome'
@@ -56,6 +58,8 @@ export type ForgeProvider = {
     executionHostId: ExecutionHostId,
     options?: HostedReviewExecutionOptions
   ): Promise<CreateHostedReviewResult>
+  getReviewChecks?: Checks.HostedReviewChecksHandler<ForgeProviderRepositoryContext>
+  getReviewCheckDetails?: Checks.HostedReviewCheckDetailsHandler<ForgeProviderRepositoryContext>
 }
 
 /** Forge CLIs/API clients run here; only their Git reads route to SSH. */
@@ -298,7 +302,8 @@ const giteaForgeProvider = {
       repoPath,
       input,
       executionHostId
-    )
+    ),
+  ...lazyGiteaForgeReviewHooks
 } satisfies ForgeProvider
 
 // Preserve precedence when multiple providers can interpret a remote.

@@ -215,6 +215,8 @@ export const EXECUTION_HOST_METHODS = [
   'preflight.installedAgents',
   'preflight.detectRemoteAgents',
   'preflight.refreshAgents',
+  'hostedReview.checkDetails',
+  'hostedReview.checks',
   'hostedReview.create',
   'hostedReview.createStacked',
   'hostedReview.forBranch',

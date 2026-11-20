@@ -32,7 +32,7 @@ import {
 import { getStoredRepoExecutionHostId } from '../../workspaces/execution-host/repo-execution-host'
 import { guardWslUncPathAccess } from '../../wsl/filesystem/wsl-unc-access-gate'
 
-function assertRegisteredRepo(repoPath: string, store: Store, repoId?: string): Repo {
+export function assertRegisteredRepo(repoPath: string, store: Store, repoId?: string): Repo {
   if (repoId) {
     const repo = store.getRepo(repoId)
     if (!repo || repo.path !== repoPath) {
