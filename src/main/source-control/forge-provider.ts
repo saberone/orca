@@ -60,6 +60,7 @@ export type ForgeProvider = {
   ): Promise<CreateHostedReviewResult>
   getReviewChecks?: Checks.HostedReviewChecksHandler<ForgeProviderRepositoryContext>
   getReviewCheckDetails?: Checks.HostedReviewCheckDetailsHandler<ForgeProviderRepositoryContext>
+  rerunFailedReviewChecks?: Checks.HostedReviewRerunFailedChecksHandler<ForgeProviderRepositoryContext>
 }
 
 /** Forge CLIs/API clients run here; only their Git reads route to SSH. */

@@ -14419,7 +14419,10 @@
             "3b7d0e95c2": "Agent を開始しました。解決したスレッド: {{value0}} 件、失敗: {{value1}} 件。{{value2}}",
             "9e41c7a6d8": "Agent を開始しました。解決したスレッド: {{value0}} 件。",
             "6f2a8d13b4": "Agent を開始しました。",
-            "d84c2f0e61": "Agent を開始しましたが、選択したスレッドを解決できませんでした。"
+            "d84c2f0e61": "Agent を開始しましたが、選択したスレッドを解決できませんでした。",
+            "rerunFailedJobs": "失敗したジョブを再実行",
+            "rerunningFailedJobs": "再実行中...",
+            "rerunFailedJobsStarted": "失敗したジョブを再実行しています"
           },
           "CreateHostedReviewComposer": {
             "741ff8a0d2": "プッシュして{{value0}}を作成"

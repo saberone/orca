@@ -49,3 +49,12 @@ export async function requestGiteaJson<T>(
   const data: T | null = text.trim() ? JSON.parse(text) : null
   return data
 }
+
+/** Plain-text endpoints such as Actions job logs. */
+export function requestGiteaText(
+  repo: GiteaRepoRef,
+  path: string,
+  options: GiteaApiRequestOptions
+): Promise<string> {
+  return requestGitea(repo, path, options)
+}

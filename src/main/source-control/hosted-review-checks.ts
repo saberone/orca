@@ -4,7 +4,8 @@ import {
   supportsHostedReviewChecks,
   type HostedReviewCheckDetailsInput,
   type HostedReviewChecksInput,
-  type HostedReviewChecksResult
+  type HostedReviewChecksResult,
+  type HostedReviewRerunFailedChecksResult
 } from '../../shared/source-control/hosted-review/hosted-review-checks'
 import type { HostedReviewProvider } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import { getForgeProviderById, type ForgeProvider } from './forge-provider'
@@ -61,4 +62,28 @@ export async function getHostedReviewCheckDetails(
     executionHostId,
     check: input.check
   })
+}
+
+export async function rerunFailedHostedReviewChecks(
+  repoPath: string,
+  input: HostedReviewChecksInput,
+  executionHostId: ExecutionHostId,
+  options: HostedReviewExecutionOptions = {}
+): Promise<HostedReviewRerunFailedChecksResult> {
+  const provider = checksProvider(input.provider)
+  if (!provider?.rerunFailedReviewChecks) {
+    return { ok: false, error: 'Orca does not re-run checks for this code host yet.' }
+  }
+  try {
+    return await provider.rerunFailedReviewChecks({
+      ...options,
+      repoPath,
+      executionHostId,
+      number: input.number,
+      headSha: input.headSha,
+      reviewUrl: input.reviewUrl
+    })
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) }
+  }
 }

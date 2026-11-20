@@ -17,7 +17,8 @@ import type {
 import type {
   HostedReviewCheckDetailsArgs,
   HostedReviewChecksArgs,
-  HostedReviewChecksResult
+  HostedReviewChecksResult,
+  HostedReviewRerunFailedChecksResult
 } from '../../../shared/source-control/hosted-review/hosted-review-checks'
 import type { PRCheckRunDetails } from '../../../shared/github/checks/check-types'
 
@@ -35,6 +36,7 @@ export type HostedReviewApi = {
   createStacked: (args: CreateStackedHostedReviewArgs) => Promise<CreateStackedHostedReviewResult>
   checks: (args: HostedReviewChecksArgs) => Promise<HostedReviewChecksResult>
   checkDetails: (args: HostedReviewCheckDetailsArgs) => Promise<PRCheckRunDetails | null>
+  rerunFailedChecks: (args: HostedReviewChecksArgs) => Promise<HostedReviewRerunFailedChecksResult>
 }
 
 export type BitbucketApi = {

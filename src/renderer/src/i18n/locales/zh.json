@@ -14441,7 +14441,10 @@
             "3b7d0e95c2": "已启动代理，已解决话题 {{value0}} 个，失败 {{value1}} 个{{value2}}",
             "9e41c7a6d8": "已启动代理，已解决话题 {{value0}} 个",
             "6f2a8d13b4": "已启动代理",
-            "d84c2f0e61": "已启动代理，但无法解决选中的话题"
+            "d84c2f0e61": "已启动代理，但无法解决选中的话题",
+            "rerunFailedJobs": "重新运行失败的作业",
+            "rerunningFailedJobs": "正在重新运行...",
+            "rerunFailedJobsStarted": "失败的作业正在重新运行"
           },
           "CreateHostedReviewComposer": {
             "741ff8a0d2": "推送并创建 {{value0}}"

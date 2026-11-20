@@ -137,5 +137,22 @@ export const HOSTED_REVIEW_METHODS = [
         check: params.check
       })
     }
+  }),
+  defineMethod({
+    name: 'hostedReview.rerunFailedChecks',
+    permission: 'workspace',
+    params: HostedReviewChecks,
+    handler: async (params, { runtime }) => {
+      if (!supportsHostedReviewChecks(params.provider)) {
+        return { ok: false, error: 'Orca does not re-run checks for this code host yet.' }
+      }
+      return runtime.rerunFailedHostedReviewChecks({
+        repoSelector: params.repo,
+        provider: params.provider,
+        number: params.number,
+        headSha: params.headSha,
+        reviewUrl: params.reviewUrl
+      })
+    }
   })
 ]

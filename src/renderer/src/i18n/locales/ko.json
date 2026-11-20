@@ -14542,7 +14542,10 @@
             "3b7d0e95c2": "에이전트를 시작했습니다. 해결된 스레드: {{value0}}개, 실패: {{value1}}개.{{value2}}",
             "9e41c7a6d8": "에이전트를 시작했습니다. 해결된 스레드: {{value0}}개.",
             "6f2a8d13b4": "에이전트를 시작했습니다.",
-            "d84c2f0e61": "에이전트를 시작했지만 선택한 스레드를 해결할 수 없습니다."
+            "d84c2f0e61": "에이전트를 시작했지만 선택한 스레드를 해결할 수 없습니다.",
+            "rerunFailedJobs": "실패한 작업 다시 실행",
+            "rerunningFailedJobs": "다시 실행 중...",
+            "rerunFailedJobsStarted": "실패한 작업을 다시 실행하고 있습니다"
           },
           "CreateHostedReviewComposer": {
             "741ff8a0d2": "{{value0}} 푸시 및 생성"

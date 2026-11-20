@@ -4,7 +4,8 @@ import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { Store } from '../../persistence/loading-store/store'
 import {
   getHostedReviewCheckDetails,
-  getHostedReviewChecks
+  getHostedReviewChecks,
+  rerunFailedHostedReviewChecks
 } from '../../source-control/hosted-review-checks'
 import type {
   HostedReviewCheckDetailsArgs,
@@ -40,6 +41,26 @@ export function registerHostedReviewCheckHandlers(
       { provider: args.provider, check: args.check },
       getStoredRepoExecutionHostId(repo),
       { localGitExecOptions: getLocalProjectGhExecOptions(store, repo) }
+    )
+  })
+
+  ipc.handle('hostedReview:rerunFailedChecks', async (_event, args: HostedReviewChecksArgs) => {
+    const repo = assertRegisteredRepo(args.repoPath, store, args.repoId)
+    return rerunFailedHostedReviewChecks(
+      repo.path,
+      {
+        provider: args.provider,
+        number: args.number,
+        headSha: args.headSha,
+        reviewUrl: args.reviewUrl
+      },
+      getStoredRepoExecutionHostId(repo),
+      {
+        localGitExecOptions: {
+          ...getLocalProjectGhExecOptions(store, repo),
+          admissionTier: 'interactive' as const
+        }
+      }
     )
   })
 }

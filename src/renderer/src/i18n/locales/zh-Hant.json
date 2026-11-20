@@ -15155,7 +15155,10 @@
             "3b7d0e95c2": "已啟動代理程式。已解決討論串 {{value0}} 個，失敗 {{value1}} 個。{{value2}}",
             "9e41c7a6d8": "已啟動代理程式。已解決討論串 {{value0}} 個。",
             "6f2a8d13b4": "已啟動代理程式。",
-            "d84c2f0e61": "已啟動代理程式，但無法解決選取的討論串。"
+            "d84c2f0e61": "已啟動代理程式，但無法解決選取的討論串。",
+            "rerunFailedJobs": "重新執行失敗的工作",
+            "rerunningFailedJobs": "正在重新執行...",
+            "rerunFailedJobsStarted": "失敗的工作正在重新執行"
           },
           "CreateHostedReviewComposer": {
             "741ff8a0d2": "推送並建立 {{value0}}"

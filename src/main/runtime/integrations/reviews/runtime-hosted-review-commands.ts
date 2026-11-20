@@ -64,6 +64,8 @@ export class RuntimeHostedReviewCommands {
   getHostedReviewChecks = (args: reviewChecks.ChecksArgs) => reviewChecks.checks(this.deps, args)
   getHostedReviewCheckDetails = (args: reviewChecks.CheckDetailsArgs) =>
     reviewChecks.checkDetails(this.deps, args)
+  rerunFailedHostedReviewChecks = (args: reviewChecks.ChecksArgs) =>
+    reviewChecks.rerunFailedChecks(this.deps, args)
 
   async getRepoSlug(repoSelector: string): Promise<GitHubOwnerRepo | null> {
     const repo = await this.deps.resolveRepo(repoSelector)

@@ -25,6 +25,8 @@ export type HostedReviewChecksResult =
   | { ok: true; checks: PRCheckDetail[] }
   | { ok: false; error: string }
 
+export type HostedReviewRerunFailedChecksResult = { ok: true } | { ok: false; error: string }
+
 export type HostedReviewChecksHandler<Context> = (
   input: Context & Omit<HostedReviewChecksInput, 'provider'>
 ) => Promise<PRCheckDetail[]>
@@ -32,6 +34,10 @@ export type HostedReviewChecksHandler<Context> = (
 export type HostedReviewCheckDetailsHandler<Context> = (
   input: Context & { check: PRCheckDetail }
 ) => Promise<PRCheckRunDetails | null>
+
+export type HostedReviewRerunFailedChecksHandler<Context> = (
+  input: Context & Omit<HostedReviewChecksInput, 'provider'>
+) => Promise<HostedReviewRerunFailedChecksResult>
 
 export type HostedReviewChecksProvider = 'gitea'
 

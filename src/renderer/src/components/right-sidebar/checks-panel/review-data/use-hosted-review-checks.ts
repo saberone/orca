@@ -53,6 +53,7 @@ export function useHostedReviewChecks({
   if (state.contextKey !== contextKey) {
     setState({ contextKey, checks: [], loading: Boolean(contextKey), error: null, loaded: false })
   }
+  const [reloadNonce, setReloadNonce] = useState(0)
   const reviewRef = useRef(review)
   const targetRef = useRef({ repo, hostedReviewCacheKey })
   // Fields beyond the context key are read through refs so polls do not restart; this runs before the poll effect.
@@ -125,7 +126,7 @@ export function useHostedReviewChecks({
       cancelled = true
       stopPolling()
     }
-  }, [contextKey, providerReadGeneration])
+  }, [contextKey, providerReadGeneration, reloadNonce])
 
   const provider = review?.provider ?? null
   const loadDetails = useCallback(
@@ -142,6 +143,7 @@ export function useHostedReviewChecks({
     error: state.error,
     // The list auto-expands the first failure when its context key changes, so key it to the first result.
     contextKey: state.loaded ? contextKey : `${contextKey}#loading`,
-    loadDetails
+    loadDetails,
+    reload: useCallback(() => setReloadNonce((value) => value + 1), [])
   }
 }

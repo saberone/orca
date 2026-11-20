@@ -3,15 +3,23 @@ import type {
   PRCheckJob,
   PRCheckRunDetails
 } from '../../shared/github/checks/check-types'
+import { gitLabJobTraceToLogExcerpt } from '../../shared/source-control/checks/gitlab/gitlab-job-log-excerpt'
 import { HostedReviewApiRequestError } from '../source-control/hosted-review-api-request'
-import { requestGiteaJson } from './gitea-api-request'
+import { requestGiteaJson, requestGiteaText } from './gitea-api-request'
 import { classifyGiteaStatus } from './pull-request-mappers'
 import type { GiteaRepoRef } from './repository-ref'
+import type { HostedReviewRerunFailedChecksResult } from '../../shared/source-control/hosted-review/hosted-review-checks'
 
 const READ_TIMEOUT_MS = 15_000
+const LOG_TIMEOUT_MS = 30_000
+const RERUN_TIMEOUT_MS = 60_000
 const STATUS_PAGE_LIMIT = 50
 const MAX_STATUS_PAGES = 5
+// Bound the raw log before per-line work; only a short tail is shown.
+const MAX_RAW_LOG_CHARS = 512 * 1024
 const ACTIONS_JOB_LINK = /\/actions\/runs\/(\d+)\/jobs\/(\d+)\/?$/
+// Gitea Actions prefixes every log line with an RFC3339 timestamp.
+const LOG_LINE_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z ?/gm
 
 type RawGiteaStatus = {
   context?: string | null
@@ -119,7 +127,17 @@ function isMissingActionsApi(error: unknown): boolean {
   return status === 403 || status === 404 || status === 405
 }
 
-/** Job steps for one Actions job; null when the instance has no Actions jobs API. */
+function logTail(log: string): string {
+  let tail = log
+  if (log.length > MAX_RAW_LOG_CHARS) {
+    tail = log.slice(log.length - MAX_RAW_LOG_CHARS)
+    // Drop the partial first line so a cut timestamp cannot survive stripping.
+    tail = tail.slice(tail.indexOf('\n') + 1)
+  }
+  return gitLabJobTraceToLogExcerpt(tail.replace(LOG_LINE_TIMESTAMP, ''))
+}
+
+/** Job steps and a log tail for one Actions job; null when the instance has no Actions jobs API. */
 export async function getGiteaCheckRunDetails(
   repo: GiteaRepoRef,
   check: PRCheckDetail
@@ -141,10 +159,22 @@ export async function getGiteaCheckRunDetails(
     }
     throw error
   }
-  // A link that points at another run's job would show the wrong job.
+  // A link that points at another run's job would show the wrong logs.
   if (!job || job.run_id !== giteaRunId) {
     return null
   }
+  const canHaveLog = check.status !== 'queued' && check.conclusion !== 'skipped'
+  const log = canHaveLog
+    ? await requestGiteaText(repo, `${repoPath(repo)}/actions/jobs/${giteaJobId}/logs`, {
+        timeoutMs: LOG_TIMEOUT_MS
+      }).catch((error: unknown) => {
+        if (isMissingActionsApi(error)) {
+          return null
+        }
+        throw error
+      })
+    : null
+  const tail = log ? logTail(log) : ''
   const detailsJob: PRCheckJob = {
     id: giteaJobId,
     name: job.name ?? check.name,
@@ -153,8 +183,8 @@ export async function getGiteaCheckRunDetails(
     startedAt: job.started_at ?? null,
     completedAt: job.completed_at ?? null,
     url: job.html_url ?? check.url,
-    logTail: null,
-    logState: 'not_requested',
+    logTail: tail || null,
+    logState: log === null ? 'not_requested' : tail ? 'available' : 'empty',
     steps: (job.steps ?? []).map((step) => ({
       name: step.name ?? '',
       status: step.status ?? null,
@@ -178,4 +208,32 @@ export async function getGiteaCheckRunDetails(
     annotations: [],
     jobs: [detailsJob]
   }
+}
+
+const RERUNNABLE_CONCLUSIONS = new Set(['failure', 'cancelled', 'timed_out'])
+
+/** Re-runs the failed jobs of every Actions run behind a failed status on the review head. */
+export async function rerunGiteaFailedChecks(
+  repo: GiteaRepoRef,
+  headSha: string,
+  reviewUrl: string
+): Promise<HostedReviewRerunFailedChecksResult> {
+  const checks = await getGiteaReviewChecks(repo, headSha, reviewUrl)
+  const runIds = new Set(
+    checks.flatMap((check) =>
+      check.giteaRunId && RERUNNABLE_CONCLUSIONS.has(check.conclusion ?? '')
+        ? [check.giteaRunId]
+        : []
+    )
+  )
+  if (runIds.size === 0) {
+    return { ok: false, error: 'Re-run failed: no failed Gitea Actions jobs on this commit.' }
+  }
+  for (const runId of runIds) {
+    await requestGiteaJson(repo, `${repoPath(repo)}/actions/runs/${runId}/rerun-failed-jobs`, {
+      method: 'POST',
+      timeoutMs: RERUN_TIMEOUT_MS
+    })
+  }
+  return { ok: true }
 }

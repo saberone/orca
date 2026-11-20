@@ -15544,7 +15544,10 @@
             "3b7d0e95c2": "Started the agent. Threads resolved: {{value0}}, failed: {{value1}}.{{value2}}",
             "9e41c7a6d8": "Started the agent. Threads resolved: {{value0}}.",
             "6f2a8d13b4": "Started the agent.",
-            "d84c2f0e61": "Started the agent, but could not resolve the selected threads."
+            "d84c2f0e61": "Started the agent, but could not resolve the selected threads.",
+            "rerunFailedJobs": "Re-run failed jobs",
+            "rerunningFailedJobs": "Re-running...",
+            "rerunFailedJobsStarted": "Failed jobs are running again"
           },
           "CreateHostedReviewComposer": {
             "741ff8a0d2": "Push & Create {{value0}}"

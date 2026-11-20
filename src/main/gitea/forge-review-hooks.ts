@@ -1,13 +1,18 @@
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type {
   HostedReviewCheckDetailsHandler,
-  HostedReviewChecksHandler
+  HostedReviewChecksHandler,
+  HostedReviewRerunFailedChecksHandler
 } from '../../shared/source-control/hosted-review/hosted-review-checks'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
 import type { HostedReviewExecutionOptions } from '../source-control/hosted-review-git-options'
 import { getGiteaRepoSlug } from './client'
 import type { GiteaRepoRef } from './repository-ref'
-import { getGiteaCheckRunDetails, getGiteaReviewChecks } from './review-checks'
+import {
+  getGiteaCheckRunDetails,
+  getGiteaReviewChecks,
+  rerunGiteaFailedChecks
+} from './review-checks'
 
 type GiteaForgeContext = HostedReviewExecutionOptions & {
   repoPath: string
@@ -31,9 +36,12 @@ async function requireRepo(context: GiteaForgeContext): Promise<GiteaRepoRef> {
 export const giteaForgeReviewHooks: {
   getReviewChecks: HostedReviewChecksHandler<GiteaForgeContext>
   getReviewCheckDetails: HostedReviewCheckDetailsHandler<GiteaForgeContext>
+  rerunFailedReviewChecks: HostedReviewRerunFailedChecksHandler<GiteaForgeContext>
 } = {
   getReviewChecks: async (input) =>
     getGiteaReviewChecks(await requireRepo(input), input.headSha, input.reviewUrl),
   getReviewCheckDetails: async (input) =>
-    getGiteaCheckRunDetails(await requireRepo(input), input.check)
+    getGiteaCheckRunDetails(await requireRepo(input), input.check),
+  rerunFailedReviewChecks: async (input) =>
+    rerunGiteaFailedChecks(await requireRepo(input), input.headSha, input.reviewUrl)
 }

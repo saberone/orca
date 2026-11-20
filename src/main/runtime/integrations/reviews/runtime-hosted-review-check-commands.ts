@@ -2,11 +2,13 @@ import type { PRCheckRunDetails } from '../../../../shared/github/checks/check-t
 import type {
   HostedReviewCheckDetailsInput,
   HostedReviewChecksInput,
-  HostedReviewChecksResult
+  HostedReviewChecksResult,
+  HostedReviewRerunFailedChecksResult
 } from '../../../../shared/source-control/hosted-review/hosted-review-checks'
 import {
   getHostedReviewCheckDetails,
-  getHostedReviewChecks
+  getHostedReviewChecks,
+  rerunFailedHostedReviewChecks
 } from '../../../source-control/hosted-review-checks'
 import { getStoredRepoExecutionHostId } from '../../../workspaces/execution-host/repo-execution-host'
 import type {
@@ -44,5 +46,23 @@ export async function checkDetails(
     { provider: args.provider, check: args.check },
     getStoredRepoExecutionHostId(repo),
     deps.getExecutionOptions(repo) ?? {}
+  )
+}
+
+export async function rerunFailedChecks(
+  deps: Deps,
+  args: ChecksArgs
+): Promise<HostedReviewRerunFailedChecksResult> {
+  const { repo, repoPath } = await deps.resolveTarget(args)
+  return rerunFailedHostedReviewChecks(
+    repoPath,
+    {
+      provider: args.provider,
+      number: args.number,
+      headSha: args.headSha,
+      reviewUrl: args.reviewUrl
+    },
+    getStoredRepoExecutionHostId(repo),
+    deps.getExecutionOptions(repo, 'interactive') ?? {}
   )
 }

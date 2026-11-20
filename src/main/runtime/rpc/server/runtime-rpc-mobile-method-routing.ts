@@ -221,6 +221,7 @@ export const EXECUTION_HOST_METHODS = [
   'hostedReview.createStacked',
   'hostedReview.forBranch',
   'hostedReview.getCreationEligibility',
+  'hostedReview.rerunFailedChecks',
   'linear.resolveCurrentIssue',
   'markdown.readTab',
   'markdown.saveTab',

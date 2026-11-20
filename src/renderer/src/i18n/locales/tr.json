@@ -15320,7 +15320,10 @@
             "3b7d0e95c2": "Ajan başlatıldı. Çözülen yorum dizisi: {{value0}}, başarısız: {{value1}}.{{value2}}",
             "9e41c7a6d8": "Ajan başlatıldı. Çözülen yorum dizisi: {{value0}}.",
             "6f2a8d13b4": "Ajan başlatıldı.",
-            "d84c2f0e61": "Ajan başlatıldı, ancak seçilen yorum dizileri çözülemedi."
+            "d84c2f0e61": "Ajan başlatıldı, ancak seçilen yorum dizileri çözülemedi.",
+            "rerunFailedJobs": "Başarısız işleri yeniden çalıştır",
+            "rerunningFailedJobs": "Yeniden çalıştırılıyor...",
+            "rerunFailedJobsStarted": "Başarısız işler yeniden çalışıyor"
           },
           "CreateHostedReviewComposer": {
             "741ff8a0d2": "Push Yap ve {{value0}} Oluştur"

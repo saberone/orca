@@ -13,7 +13,8 @@ export const HOSTED_REVIEW_IPC_CHANNELS = [
 
 export const HOSTED_REVIEW_CHECK_IPC_CHANNELS = [
   'hostedReview:checks',
-  'hostedReview:checkDetails'
+  'hostedReview:checkDetails',
+  'hostedReview:rerunFailedChecks'
 ] as const
 
 export const WORKSPACE_SPACE_IPC_CHANNELS = [

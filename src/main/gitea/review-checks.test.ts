@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PRCheckDetail } from '../../shared/github/checks/check-types'
 import type { GiteaRepoRef } from './repository-ref'
-import { getGiteaCheckRunDetails } from './review-checks'
+import { getGiteaCheckRunDetails, rerunGiteaFailedChecks } from './review-checks'
 
 const repo: GiteaRepoRef = {
   host: 'git.example.com',
@@ -85,5 +85,56 @@ describe('getGiteaCheckRunDetails', () => {
     stubJob({ id: 34, run_id: 99, name: 'build', steps: [] })
 
     expect(await getGiteaCheckRunDetails(repo, check)).toBeNull()
+  })
+})
+
+describe('rerunGiteaFailedChecks', () => {
+  beforeEach(() => {
+    vi.stubEnv('ORCA_GITEA_API_BASE_URL', '')
+    vi.stubEnv('ORCA_GITEA_TOKEN', '')
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
+
+  it('posts one rerun per failed Actions run and none for passing ones', async () => {
+    const job = (run: number, id: number) => `/team/repo/actions/runs/${run}/jobs/${id}`
+    const posts: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: URL, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          posts.push(url.pathname)
+          return new Response('', { status: 200 })
+        }
+        return new Response(
+          JSON.stringify({
+            statuses: [
+              { context: 'ci / build', status: 'failure', target_url: job(12, 34) },
+              { context: 'ci / lint', status: 'failure', target_url: job(12, 35) },
+              { context: 'ci / e2e', status: 'error', target_url: job(13, 36) },
+              { context: 'ci / docs', status: 'success', target_url: job(14, 37) },
+              { context: 'ci / slow', status: 'pending', target_url: job(15, 38) },
+              { context: 'ci / skip', status: 'skipped', target_url: job(16, 39) }
+            ]
+          }),
+          { status: 200 }
+        )
+      })
+    )
+
+    const result = await rerunGiteaFailedChecks(
+      repo,
+      'abc123',
+      'https://git.example.com/team/repo/pulls/4'
+    )
+
+    expect(result).toEqual({ ok: true })
+    expect(posts).toEqual([
+      '/api/v1/repos/team/repo/actions/runs/12/rerun-failed-jobs',
+      '/api/v1/repos/team/repo/actions/runs/13/rerun-failed-jobs'
+    ])
   })
 })

@@ -7,7 +7,8 @@ import type {
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type {
   HostedReviewChecksInput,
-  HostedReviewChecksResult
+  HostedReviewChecksResult,
+  HostedReviewRerunFailedChecksResult
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-checks'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
@@ -59,5 +60,25 @@ export function loadHostedReviewCheckDetails(
     repoId: repo.id,
     provider,
     check: wireCheck
+  })
+}
+
+export function rerunHostedReviewFailedChecks(
+  repo: Repo,
+  input: HostedReviewChecksInput
+): Promise<HostedReviewRerunFailedChecksResult> {
+  const target = hostedReviewRepoOwnerTarget(repo)
+  if (target.kind === 'environment') {
+    return callRuntimeRpc<HostedReviewRerunFailedChecksResult>(
+      target,
+      'hostedReview.rerunFailedChecks',
+      { repo: repo.id, ...input },
+      { timeoutMs: CHECK_DETAILS_TIMEOUT_MS }
+    )
+  }
+  return window.api.hostedReview.rerunFailedChecks({
+    repoPath: repo.path,
+    repoId: repo.id,
+    ...input
   })
 }

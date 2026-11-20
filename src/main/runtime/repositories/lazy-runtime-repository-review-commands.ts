@@ -17,6 +17,7 @@ export type HostedReviewCommandName =
   | 'createStackedHostedReview'
   | 'getHostedReviewChecks'
   | 'getHostedReviewCheckDetails'
+  | 'rerunFailedHostedReviewChecks'
 
 export type GitHubRepositoryQueryCommandName =
   | 'listRepoWorkItems'
@@ -92,6 +93,9 @@ export class LazyRuntimeHostedReviewCommands implements RuntimeHostedReviewSurfa
   getHostedReviewCheckDetails: RuntimeHostedReviewSurface['getHostedReviewCheckDetails'] = async (
     ...args
   ) => (await this.load()).getHostedReviewCheckDetails(...args)
+
+  rerunFailedHostedReviewChecks: RuntimeHostedReviewSurface['rerunFailedHostedReviewChecks'] =
+    async (...args) => (await this.load()).rerunFailedHostedReviewChecks(...args)
 }
 
 export class LazyRuntimeGitHubRepositoryQueryCommands implements RuntimeGitHubRepositoryQuerySurface {
